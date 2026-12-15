@@ -14,7 +14,12 @@ impl TcpTransport {
         let stream = TcpStream::connect(addr).await?;
         Ok(Self { stream, obfuscator })
     }
+
+    pub fn from_stream(stream: TcpStream, obfuscator: Option<Obfuscator>) -> Self {
+        Self { stream, obfuscator }
+    }
 }
+
 
 impl AsyncRead for TcpTransport {
     fn poll_read(
