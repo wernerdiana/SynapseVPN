@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/vpn_domain",
+    "crates/vpn_infra",
+    "crates/vpn_config",
+    "crates/vpn_tunnel",
+    "crates/vpn_api",
+    "crates/vpn_bot",
+    "crates/vpn_observability",
+]
