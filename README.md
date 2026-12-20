@@ -72,6 +72,4 @@ Smoke test and accounting check:
 
 ## Current constraints
 
-- Traffic counters flush on session close, not periodically mid-stream.
-- `deploy/docker-compose.yml` only defines PostgreSQL; Rust services are not containerized yet.
 - `transport/websocket.rs` is a standalone stub, not wired into the relay loop.
