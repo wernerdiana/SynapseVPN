@@ -1,1 +1,24 @@
+# Rust build artifacts
 /target
+**/*.rs.bk
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# TLS certificates & private keys
+*.pem
+*.key
+*.crt
+
+# Logs & local DB dumps
+*.log
+*.sql.gz
+
+# IDE & OS junk
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
