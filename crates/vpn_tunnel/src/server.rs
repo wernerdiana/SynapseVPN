@@ -4,21 +4,22 @@ use tokio::net::{TcpListener, TcpStream};
 use crate::crypto::obfuscator::Obfuscator;
 use crate::session::relay_stream;
 use crate::transport::tcp::SecureTransport;
-use crate::transport::tls::{create_server_acceptor, wrap_with_tls_server};
+use crate::transport::tls::{create_server_acceptor_from_pem, wrap_with_tls_server};
 
 pub async fn run_server(
     bind_addr: &str,
     secret_key: &str,
-    tls_domain: Option<&str>,
+    tls_cert: Option<&str>,
+    tls_key: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(bind_addr).await?;
     let obfuscator = Obfuscator::from_passphrase(secret_key);
-    let tls_acceptor = match tls_domain {
-        Some(domain) => {
-            tracing::info!("TLS mode enabled for domain: {}", domain);
-            Some(create_server_acceptor(domain).map_err(|e| e as Box<dyn std::error::Error>)?)
+    let tls_acceptor = match (tls_cert, tls_key) {
+        (Some(cert), Some(key)) => {
+            tracing::info!("TLS mode enabled with cert={} key={}", cert, key);
+            Some(create_server_acceptor_from_pem(cert, key).map_err(|e| e as Box<dyn std::error::Error>)?)
         }
-        None => None,
+        _ => None,
     };
 
     tracing::info!("SynapseVPN Server listening on {}", bind_addr);

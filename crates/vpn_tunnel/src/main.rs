@@ -30,13 +30,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     match mode {
         "server" => {
             let bind_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:9443");
-            let tls_domain = args.get(3).map(|s| s.as_str());
-            server::run_server(bind_addr, secret_key, tls_domain).await?;
+            let tls_cert = args.get(3).map(|s| s.as_str());
+            let tls_key = args.get(4).map(|s| s.as_str());
+            server::run_server(bind_addr, secret_key, tls_cert, tls_key).await?;
         }
         "client" => {
             let local_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:1080");
             let server_addr = args.get(3).map(|s| s.as_str()).unwrap_or("127.0.0.1:9443");
-            client::run_client(local_addr, server_addr, secret_key).await?;
+            let tls_domain = args.get(4).map(|s| s.as_str());
+            client::run_client(local_addr, server_addr, secret_key, tls_domain).await?;
         }
         _ => {
             eprintln!("Usage:");
