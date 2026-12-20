@@ -1,5 +1,6 @@
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use uuid::Uuid;
 
 use crate::crypto::obfuscator::Obfuscator;
 use crate::protocols::socks5::handle_socks5_handshake;
@@ -12,12 +13,14 @@ pub async fn run_client(
     server_addr: &str,
     obfuscation_key: &str,
     tls_domain: Option<&str>,
+    user_id: Uuid,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(local_addr).await?;
     tracing::info!(
-        "SynapseVPN Client started on {}, forwarding to {}",
+        "SynapseVPN Client started on {}, forwarding to {} (user_id={})",
         local_addr,
-        server_addr
+        server_addr,
+        user_id
     );
 
     let key_bytes: [u8; 32] = obfuscation_key
@@ -66,14 +69,14 @@ pub async fn run_client(
                 match wrap_with_tls_client(raw_stream, &domain, tls_cfg).await {
                     Ok(tls_stream) => {
                         let transport = SecureTransport::from_stream(tls_stream, obs);
-                        forward_session(&mut socket, transport, &srv_addr, &target_str).await;
+                        forward_session(&mut socket, transport, &srv_addr, &target_str, user_id).await;
                     }
                     Err(e) => tracing::error!("TLS handshake failed with {}: {}", domain, e),
                 }
             } else {
                 match SecureTransport::connect(&srv_addr, obs).await {
                     Ok(transport) => {
-                        forward_session(&mut socket, transport, &srv_addr, &target_str).await;
+                        forward_session(&mut socket, transport, &srv_addr, &target_str, user_id).await;
                     }
                     Err(e) => {
                         tracing::error!("Failed to connect to remote server {}: {}", srv_addr, e);
@@ -89,6 +92,7 @@ async fn forward_session<S>(
     mut remote_transport: SecureTransport<S>,
     srv_addr: &str,
     target_str: &str,
+    user_id: Uuid,
 ) where
     S: AsyncRead + AsyncWrite + Unpin + Send,
 {
@@ -100,6 +104,10 @@ async fn forward_session<S>(
         return;
     };
 
+    if let Err(e) = remote_transport.write_all(user_id.as_bytes()).await {
+        tracing::error!("Failed to send user_id: {}", e);
+        return;
+    }
     if let Err(e) = remote_transport.write_all(&target_len.to_be_bytes()).await {
         tracing::error!("Failed to send target length: {}", e);
         return;

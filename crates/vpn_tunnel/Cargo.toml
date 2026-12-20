@@ -21,3 +21,8 @@ url = "2.5.8"
 chacha20poly1305 = "0.10"
 rand = "0.8"
 rcgen = "0.13"
+sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+chrono = "0.4.46"
+vpn_domain = { version = "0.1.0", path = "../vpn_domain" }
+vpn_infra = { version = "0.1.0", path = "../vpn_infra" }
