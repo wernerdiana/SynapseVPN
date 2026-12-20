@@ -72,4 +72,3 @@ Smoke test and accounting check:
 
 ## Current constraints
 
-- `transport/websocket.rs` is a standalone stub, not wired into the relay loop.

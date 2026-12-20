@@ -18,7 +18,6 @@ mod protocols {
 mod transport {
     pub mod tcp;
     pub mod tls;
-    pub mod websocket;
 }
 
 #[tokio::main]
