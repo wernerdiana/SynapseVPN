@@ -7,8 +7,6 @@ pub enum Socks5Error {
     Io(#[from] std::io::Error),
     #[error("Unsupported SOCKS version: {0}")]
     UnsupportedVersion(u8),
-    #[error("Authentication failed or unsupported method")]
-    AuthFailed,
     #[error("Unsupported command: {0}")]
     UnsupportedCommand(u8),
     #[error("Unsupported address type: {0}")]
