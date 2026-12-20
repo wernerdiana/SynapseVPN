@@ -72,8 +72,6 @@ Smoke test and accounting check:
 
 ## Current constraints
 
-- `secret_key` in `crates/vpn_tunnel/src/main.rs` is a static local-dev placeholder; move to env/per-node key management before any public deployment.
-- `vpn_api` has no auth middleware enforced yet — keep it bound to `127.0.0.1`.
 - Traffic counters flush on session close, not periodically mid-stream.
 - `deploy/docker-compose.yml` only defines PostgreSQL; Rust services are not containerized yet.
 - `transport/websocket.rs` is a standalone stub, not wired into the relay loop.
