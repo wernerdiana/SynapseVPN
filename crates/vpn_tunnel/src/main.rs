@@ -25,23 +25,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args: Vec<String> = env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("help");
-    let key: u8 = 0x5A; // Тестовый ключ обфускации
+    let secret_key = "synapse-super-secret-chacha-key!";
 
     match mode {
         "server" => {
-            let bind_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:9000");
-            tracing::info!("Starting SynapseVPN Server on {}", bind_addr);
-            server::run_server(bind_addr, key).await?;
+            let bind_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:9443");
+            let tls_domain = args.get(3).map(|s| s.as_str());
+            server::run_server(bind_addr, secret_key, tls_domain).await?;
         }
         "client" => {
             let local_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:1080");
-            let server_addr = args.get(3).map(|s| s.as_str()).unwrap_or("127.0.0.1:9000");
-            tracing::info!("Starting SynapseVPN Client on {} -> {}", local_addr, server_addr);
-            client::run_client(local_addr, server_addr, key).await?;
+            let server_addr = args.get(3).map(|s| s.as_str()).unwrap_or("127.0.0.1:9443");
+            client::run_client(local_addr, server_addr, secret_key).await?;
         }
         _ => {
             eprintln!("Usage:");
-            eprintln!("  cargo run -p vpn_tunnel -- server [bind_addr]");
+            eprintln!("  cargo run -p vpn_tunnel -- server [bind_addr] [optional_tls_domain]");
             eprintln!("  cargo run -p vpn_tunnel -- client [local_socks_addr] [server_addr]");
         }
     }

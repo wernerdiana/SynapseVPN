@@ -4,12 +4,12 @@ use tokio::net::TcpListener;
 use crate::crypto::obfuscator::Obfuscator;
 use crate::protocols::socks5::handle_socks5_handshake;
 use crate::session::relay_stream;
-use crate::transport::tcp::TcpTransport;
+use crate::transport::tcp::SecureTransport;
 
 pub async fn run_client(
     local_addr: &str,
     server_addr: &str,
-    obfuscation_key: u8,
+    obfuscation_key: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(local_addr).await?;
     tracing::info!(
@@ -18,7 +18,8 @@ pub async fn run_client(
         server_addr
     );
 
-    let obfuscator = Obfuscator::new(obfuscation_key);
+    let key_bytes: [u8; 32] = obfuscation_key.as_bytes().try_into().map_err(|_| "secret_key должен быть ровно 32 байта")?;
+    let obfuscator = Obfuscator::new(&key_bytes);
 
     loop {
         let (mut socket, peer_addr) = listener.accept().await?;
@@ -38,7 +39,7 @@ pub async fn run_client(
 
             tracing::info!("Tunneling request for target: {:?}", target);
 
-            let mut remote_transport = match TcpTransport::connect(&srv_addr, Some(obs)).await {
+            let mut remote_transport = match SecureTransport::connect(&srv_addr, obs).await {
                 Ok(transport) => transport,
                 Err(e) => {
                     tracing::error!("Failed to connect to remote server {}: {}", srv_addr, e);
@@ -55,7 +56,7 @@ pub async fn run_client(
                 return;
             };
 
-            // TcpTransport сам применит XOR-обфускацию ко всему потоку
+            // SecureTransport сам применит XOR-обфускацию ко всему потоку
             if let Err(e) = remote_transport.write_all(&target_len.to_be_bytes()).await {
                 tracing::error!("Failed to send target length: {}", e);
                 return;
