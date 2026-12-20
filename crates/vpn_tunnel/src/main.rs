@@ -27,7 +27,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args: Vec<String> = env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("help");
-    let secret_key = "synapse-super-secret-chacha-key!";
+    let secret_key = env::var("SYNAPSE_SECRET_KEY").map_err(|_| "Set SYNAPSE_SECRET_KEY env var")?;
 
     match mode {
         "server" => {
@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .ok()
                 .and_then(|s| Uuid::parse_str(&s).ok());
 
-            server::run_server(bind_addr, secret_key, tls_cert, tls_key, pool, node_id).await?;
+            server::run_server(bind_addr, &secret_key, tls_cert, tls_key, pool, node_id).await?;
         }
         "client" => {
             let local_addr = args.get(2).map(|s| s.as_str()).unwrap_or("127.0.0.1:1080");
@@ -57,7 +57,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .map_err(|_| "Set SYNAPSE_USER_ID env var to your user UUID")?;
             let user_id = Uuid::parse_str(&user_id_str)?;
 
-            client::run_client(local_addr, server_addr, secret_key, tls_domain, user_id).await?;
+            client::run_client(local_addr, server_addr, &secret_key, tls_domain, user_id).await?;
         }
         _ => {
             eprintln!("Usage:");
