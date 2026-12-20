@@ -4,3 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+chrono = "0.4.46"
+sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio"] }
+teloxide = { version = "0.17", features = ["macros"] }
+tokio = { version = "1.54.2", features = ["full"] }
+tracing = "0.1.45"
+tracing-subscriber = "0.3.24"
+vpn_domain = { version = "0.1.0", path = "../vpn_domain" }
+vpn_infra = { version = "0.1.0", path = "../vpn_infra" }
